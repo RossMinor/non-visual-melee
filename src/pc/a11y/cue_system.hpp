@@ -65,6 +65,8 @@ public:
      * the match snapshot (a11y_game_match_state, with what the cues ask of
      * it) and hands it to the cues. */
     void tick(int local_port, bool online, uint64_t held_mask);
+    /* The match snapshot the last tick read, for the ledge guard. */
+    const A11yMatchState& match() const { return m_match; }
     /* The items new on the last tick, nearest to you first, from GO to
      * GAME! or TIME! (NewItems, item_appearance.hpp): the appearance cue has
      * played them, and the appearance announcement says them. Valid until
@@ -130,6 +132,7 @@ private:
     std::unique_ptr<CueOutput> m_output;
     /* The last tick read had a match running, since the scene was entered. */
     bool m_match_running = false;
+    A11yMatchState m_match{};
     /* The settings file's count of spoken errors as the scene was entered:
      * one spoken since then, in the scene's own quiet, is not repeated. */
     int m_problems_at_scene = 0;

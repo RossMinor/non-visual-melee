@@ -1077,6 +1077,40 @@ typedef struct A11yMatchItem {
     int holder;
 } A11yMatchItem;
 
+/* What your fighter is doing, as far as the ledge guard asks: whether it is
+ * dashing (a dash goes over an edge whatever the stick does) or in the
+ * squat before a jump (the jump takes its sideways speed from the stick). */
+typedef enum A11yMotion {
+    A11Y_MOTION_OTHER = 0,
+    A11Y_MOTION_DASH,
+    A11Y_MOTION_KNEE_BEND,
+} A11yMotion;
+
+/* Your fighter's movement and the game's stick thresholds, for the ledge
+ * guard (ledge_guard.hpp). The thresholds are the stick's own scale, 0 to
+ * 1, as the fighter reads it (HSD_PadStatus.nml_stickX). */
+typedef struct A11yYourMovement {
+    /* Your slot plays on the local controller port, the one the ledge
+     * guard's hooks hold back: offline controller 1, online the local
+     * player's. */
+    bool on_local_port;
+    A11yMotion motion;
+    /* The current motion's frame, counted from 0 (Fighter.cur_anim_frame). */
+    float motion_frame;
+    /* Ground speed, world units a tick, signed as x is (Fighter.gr_vel). */
+    float ground_velocity;
+    /* The fighter's dash: its first tick's speed and the most it reaches. */
+    float dash_initial_velocity;
+    float dash_max_velocity;
+    /* A stick past this, pushed fast, starts a dash or a smash turn. */
+    float dash_stick;
+    /* A run goes on while the stick stays past this, and brakes below it. */
+    float run_stick;
+    /* The stick pushed up past this can jump (tap jump), the lower of the
+     * game's two thresholds. */
+    float jump_stick;
+} A11yYourMovement;
+
 typedef struct A11yMatchState {
     /* A match with your fighter in it is on, and the stage's frame is
      * known. Nothing below is filled otherwise. */
@@ -1099,6 +1133,7 @@ typedef struct A11yMatchState {
      * single-player mode started from another controller); online the
      * human slot on pc_net_local_player()'s port. */
     A11yMatchFighter you;
+    A11yYourMovement movement;
     /* The floor below you while you are in play. On the ground, the floor
      * under your feet (coll_data.floor.index). In the air, the first floor
      * the game's own cast (mpCheckFloor) meets straight down from just

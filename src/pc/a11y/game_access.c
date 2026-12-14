@@ -10,6 +10,7 @@
 #include "pc/region.h"
 #include "scene_kinds.h"
 #include "stage_kinds.h"
+#include <melee/ft/fighter.h>
 #include <melee/ft/forward.h>
 #include <melee/ft/inlines.h>
 #include <melee/ft/kinds/ftCommon/forward.h>
@@ -1616,6 +1617,33 @@ static int match_your_slot(int local_port, bool online) {
     return online ? -1 : first_human;
 }
 
+/* See A11yYourMovement. */
+static void match_your_movement(
+    int slot, const Fighter* fp, int local_port, A11yYourMovement* out) {
+    out->on_local_port = Player_GetPadPort(slot) == local_port;
+    switch (fp->motion_id) {
+    case ftCo_MS_Dash:
+        out->motion = A11Y_MOTION_DASH;
+        break;
+    case ftCo_MS_KneeBend:
+        out->motion = A11Y_MOTION_KNEE_BEND;
+        break;
+    default:
+        out->motion = A11Y_MOTION_OTHER;
+        break;
+    }
+    out->motion_frame = fp->cur_anim_frame;
+    out->ground_velocity = fp->gr_vel;
+    out->dash_initial_velocity = fp->co_attrs.dash_initial_velocity;
+    out->dash_max_velocity = fp->co_attrs.dash_max_velocity;
+    out->dash_stick = p_ftCommonData->dash_smash_stick_threshold;
+    out->run_stick = p_ftCommonData->x58_someLStickXThreshold;
+    out->jump_stick = p_ftCommonData->tap_jump_threshold;
+    if (p_ftCommonData->relaxed_tap_jump_threshold < out->jump_stick) {
+        out->jump_stick = p_ftCommonData->relaxed_tap_jump_threshold;
+    }
+}
+
 /* The Home-Run Contest's state bits, from the fork's one line in gm_180A.c,
  * where it is file-static. */
 int gm_a11y_HomeRunState(void);
@@ -1656,6 +1684,7 @@ void a11y_game_match_state(
     out->decided = gmVs_GetSceneState()->unk_0 != 0 || home_run_over;
     out->fighters_held = (held_mask & (1ULL << HSD_GOBJ_PLINK_FIGHTER)) != 0;
     match_fighter_state(your_slot, you, &out->you);
+    match_your_movement(your_slot, you, local_port, &out->movement);
 
     bool teams = gm_8016B168();
     float nearest = 0.0F; /* squared */

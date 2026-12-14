@@ -31,15 +31,18 @@ struct SwitchState {
     /* Every cue may sound: Cues under Accessibility. Each cue's own switch
      * is below it, in the cue engine's volume chain. */
     bool cues = true;
+    /* The ledge guard holds your stick back from a deadly edge: under
+     * Accessibility, off unless chosen. */
+    bool ledge_guard = false;
 
     bool operator==(const SwitchState&) const = default;
 };
 
 class Switches {
 public:
-    /* Registers accessibility.on, speech.on and steering.on, all shown,
-     * each in a group of its own. Call before any other feature registers,
-     * so they are the first rows and the file's first groups. */
+    /* Registers accessibility.on, speech.on, steering.on and
+     * ledge_guard.on, all shown, each in a group of its own. Call before any other feature
+     * registers, so they are the first rows and the file's first groups. */
     Switches(ValueModel& model, Speech& speech, bool log);
 
     /* The environment's overrides, once every value is registered and
@@ -66,6 +69,7 @@ public:
     static constexpr const char* kSpeechKey = "speech.on";
     static constexpr const char* kSteeringKey = "steering.on";
     static constexpr const char* kCuesKey = "cues.on";
+    static constexpr const char* kLedgeGuardKey = "ledge_guard.on";
 
 private:
     SwitchState read() const;
@@ -77,6 +81,7 @@ private:
     Switch m_accessibility;
     Switch m_speech_on;
     Switch m_steering;
+    Switch m_ledge_guard;
     SwitchState m_state;
     bool m_started = false;
 };

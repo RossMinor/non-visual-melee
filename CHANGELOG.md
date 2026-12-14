@@ -2,6 +2,15 @@
 
 What changed in each release of Non-Visual Melee, newest first.
 
+## Unreleased
+
+### New
+
+- **Ledge guard.** A new switch, after Steering in the accessibility
+  settings: while you are on the ground, your stick cannot take you off the
+  stage. Near an edge you walk instead of dashing, and at the edge you stop;
+  jump to go over it. Off by default.
+
 ## 0.3.0 (2026-12-07)
 
 Plays online with Melee-PC v0.4.2.

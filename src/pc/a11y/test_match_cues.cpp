@@ -277,7 +277,7 @@ void the_menus_rows_are_the_specs_rows() {
         /* Only the master switches on the top level. */
         const std::string key = row.value != nullptr ? row.value->key : row.action->key;
         const bool top = key == "accessibility.on" || key == "speech.on" || key == "steering.on" ||
-                         key == "cues.on";
+                         key == "ledge_guard.on" || key == "cues.on";
         assert(row.menu == (top ? nullptr : &cues.menu()));
         rows.push_back(row.value != nullptr ?
                            row.value->key + " " + row.value->label :
@@ -287,6 +287,7 @@ void the_menus_rows_are_the_specs_rows() {
                         "accessibility.on Accessibility",
                         "speech.on Speech",
                         "steering.on Steering",
+                        "ledge_guard.on Ledge guard",
                         "cues.on Cues",
                         "opens cues.settings Cue and sound settings",
                         "cues.volume Cue volume",

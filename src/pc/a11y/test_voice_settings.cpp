@@ -228,9 +228,9 @@ void the_rows_are_in_their_submenu() {
             continue;
         }
         labels.push_back(row.value != nullptr ? row.value->label : row.action->label);
-        assert(row.menu == (labels.size() > 4 ? menu : nullptr));
+        assert(row.menu == (labels.size() > 5 ? menu : nullptr));
     }
-    assert((labels == std::vector<std::string>{"Accessibility", "Speech", "Steering",
+    assert((labels == std::vector<std::string>{"Accessibility", "Speech", "Steering", "Ledge guard",
                           "[Voice settings]", "Your voice", "Your voice rate", "Your voice volume",
                           "Preview your voice", "Opponents' voice", "Opponents' voice rate",
                           "Opponents' voice volume", "Preview opponents' voice"}));

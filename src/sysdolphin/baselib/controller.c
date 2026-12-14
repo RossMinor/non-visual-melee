@@ -5,6 +5,7 @@
 #include "rumble.h"
 #include <dolphin/os.h>
 #include <dolphin/pad.h>
+#include "pc/a11y/a11y_hooks.h"
 
 HSD_PadStatus default_status_data = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
                                       0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1 };
@@ -67,6 +68,7 @@ void HSD_PadRenewRawStatus(bool err_check)
 
     HSD_PadRumbleInterpret();
     PADRead(now);
+    pc_a11y_pad_read(now); /* a11y: the ledge guard */
     if (err_check) {
         for (i = 0; i < 4; i++) {
             if (!now[i].err) {

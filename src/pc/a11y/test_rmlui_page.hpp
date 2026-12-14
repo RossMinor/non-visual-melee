@@ -199,7 +199,7 @@ public:
 /* The Accessibility category's levels as A11ySettings builds them, by the
  * rows' ids. */
 inline const std::vector<std::string> kTopRows{"a11y-accessibility-on", "a11y-speech-on",
-    "a11y-steering-on", "a11y-cues-on", "a11y-cues-settings", "a11y-match_announcements-on",
+    "a11y-steering-on", "a11y-ledge_guard-on", "a11y-cues-on", "a11y-cues-settings", "a11y-match_announcements-on",
     "a11y-match_announcements-settings"};
 inline const std::vector<std::string> kCueRows{"a11y-cues-volume", "a11y-gap_warning-on",
     "a11y-gap_warning-volume", "a11y-gap_warning-preview", "a11y-ledge_warning-on",

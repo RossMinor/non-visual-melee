@@ -182,6 +182,7 @@ target_sources(melee PRIVATE
         ${CMAKE_CURRENT_LIST_DIR}/stage_sounds.cpp
         ${CMAKE_CURRENT_LIST_DIR}/gap_warning.cpp
         ${CMAKE_CURRENT_LIST_DIR}/ledge_warning.cpp
+        ${CMAKE_CURRENT_LIST_DIR}/ledge_guard.cpp
         ${CMAKE_CURRENT_LIST_DIR}/item_frame.cpp
         ${CMAKE_CURRENT_LIST_DIR}/item_appearance.cpp
         ${CMAKE_CURRENT_LIST_DIR}/item_position.cpp
@@ -877,6 +878,18 @@ if (TARGET unit_tests)
     add_test(NAME ledge_warning COMMAND ledge_warning_test)
     set_tests_properties(ledge_warning PROPERTIES LABELS melee)
     add_dependencies(unit_tests ledge_warning_test)
+
+    # The ledge guard's zones and held stick against hand-written match
+    # snapshots, and the guard's switch; its own pc_log_line.
+    add_executable(ledge_guard_test EXCLUDE_FROM_ALL
+            ${CMAKE_CURRENT_LIST_DIR}/test_ledge_guard.cpp
+            ${CMAKE_CURRENT_LIST_DIR}/ledge_guard.cpp
+            ${CMAKE_CURRENT_LIST_DIR}/value_model.cpp)
+    target_include_directories(ledge_guard_test PRIVATE ${PROJECT_SOURCE_DIR}/src ${CMAKE_CURRENT_LIST_DIR})
+    target_compile_options(ledge_guard_test PRIVATE -UNDEBUG)
+    add_test(NAME ledge_guard COMMAND ledge_guard_test)
+    set_tests_properties(ledge_guard PROPERTIES LABELS melee)
+    add_dependencies(unit_tests ledge_guard_test)
 
     # Items appearing against hand-written match snapshots: new items, the
     # announcement over a fake bridge, the appearance cue's driver, the item

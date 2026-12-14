@@ -1046,6 +1046,9 @@ void accessibility_category_rows(Rml::Context& context) {
         "Steering, On, Left and right to change. The D-pad steps the hand on character select and "
         "the cursor on stage select. Off, the D-pad does what the game makes of it, quick chat "
         "included.",
+        "Ledge guard, Off, Left and right to change. On the ground, your stick cannot take you "
+        "off a deadly edge: near one you walk instead of dashing, and at the edge you stop. Jump "
+        "to go over it.",
         "Cues, On, Left and right to change. Turns every cue on or off.", kCueSettingsRow,
         "Match announcements, On, Left and right to change. Says what happens in a match: your "
         "damage, stocks and pickups in your voice, everyone else's in the opponents' voice, and "

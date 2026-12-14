@@ -184,6 +184,31 @@ a different setting: Reverb, in the Audio category of the launcher's
 Settings and of the port menu. Switch it off for dry, easier to place
 sounds.
 
+##### Ledge guard
+
+The ledge guard keeps you from running or walking off the stage by
+accident. While you are on the ground, your stick cannot take you over an
+edge with nothing below it: near the edge you walk instead of dashing, and
+at the edge you stop and teeter. To go over the edge, jump: once you are in
+the air, the ledge guard does nothing, so you can drift, recover and leave
+the stage as you like. Edges of platforms above the stage are left alone,
+so you can still walk off them.
+
+Switch it on with Ledge guard, in the accessibility settings after
+Steering. It is off by default.
+
+What to know:
+
+- It works with every controller and the keyboard, and online too. Online
+  your stick is held back before it is sent, so the other player's game
+  sees only your input.
+- Close to the edge, the stick is held to a walk. For a forward smash
+  there, press the attack button at the same moment as the stick, or use
+  the smash attack stick; with the stick pushed first, it comes out as a
+  tilt.
+- It cannot stop a hit knocking you off, or a move that carries you by
+  itself, such as a dash attack or some specials.
+
 ### What is not included
 
 These parts of the game are not accessible yet:

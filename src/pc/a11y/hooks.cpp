@@ -13,6 +13,7 @@
 #include "home_run_speech.hpp"
 #include "item_appearance.hpp"
 #include "launcher_speech.hpp"
+#include "ledge_guard.hpp"
 #include "lobby_speech.hpp"
 #include "match_announcement_settings.hpp"
 #include "match_announcer.hpp"
@@ -37,6 +38,7 @@
 #include "voice_settings.hpp"
 #include "voices.hpp"
 #include <SDL3/SDL.h>
+#include <algorithm>
 #include <cstdlib>
 #include <dolphin/pad.h>
 #include <memory>
@@ -67,6 +69,9 @@ std::unique_ptr<a11y::UnlockSpeech> s_unlock;
 std::unique_ptr<a11y::AccessibilitySettings> s_settings;
 /* Accessibility, Speech and Steering, and the hierarchy over Cues. */
 std::unique_ptr<a11y::Switches> s_switches;
+/* The ledge guard, its zone kept from the match ticks for the controller
+ * reads. */
+std::unique_ptr<a11y::LedgeGuard> s_ledge_guard;
 /* The cue engine, the cues' values and the cues of a match, open whatever
  * the switches say. */
 std::unique_ptr<a11y::CueSystem> s_cue_system;
@@ -148,6 +153,9 @@ void apply_switches(const a11y::SwitchState& state) {
     if (s_cue_system != nullptr) {
         s_cue_system->set_allowed(s_switches->cues_allowed());
     }
+    if (s_ledge_guard != nullptr) {
+        s_ledge_guard->set_on(state.ledge_guard);
+    }
 }
 
 /* Every change to the accessibility settings, from the file or a menu, to
@@ -216,6 +224,18 @@ bool take_screen_stick(a11y::Stick* out) {
     default:
         return false;
     }
+}
+
+/* The ticks a controller read now takes to reach the fighter: the next
+ * tick offline, the netplay delay's later online. */
+int input_delay() {
+    int ping_ms = 0;
+    int delay_frames = 0;
+    unsigned rollbacks = 0;
+    if (pc_net_active() && pc_net_stats(&ping_ms, &delay_frames, &rollbacks)) {
+        return 1 + std::max(0, delay_frames);
+    }
+    return 1;
 }
 
 /* Taken by the next frame read even while silent, so a refusal in a re-run
@@ -328,6 +348,7 @@ extern "C" void pc_a11y_init(void) {
      * the match announcements, with Match announcement settings, whose Voice
      * settings the voices' rows fill. */
     s_switches = std::make_unique<a11y::Switches>(s_settings->model(), *s_speech, config.log);
+    s_ledge_guard = std::make_unique<a11y::LedgeGuard>(s_settings->model(), config.log);
     s_cue_system = a11y::CueSystem::open(config, *s_speech, *s_settings, s_master_volume);
     s_match_settings = std::make_unique<a11y::MatchAnnouncementSettings>(s_settings->model());
     s_voice_settings = std::make_unique<a11y::VoiceSettings>(
@@ -389,6 +410,7 @@ extern "C" void pc_a11y_shutdown(void) {
     s_voice_settings.reset();
     s_voices.reset();
     s_cue_system.reset();
+    s_ledge_guard.reset();
     s_switches.reset();
     s_match_settings.reset();
     s_settings.reset();
@@ -493,6 +515,10 @@ extern "C" void pc_a11y_scene_entered(int mode_kind, int scene_kind) {
         /* The scene's start has just reset the Training menu: a new
          * session, whose first opening says the keys. */
         s_training->session_started();
+    }
+    if (s_ledge_guard != nullptr) {
+        /* No zone until the new scene's match ticks give one. */
+        s_ledge_guard->forget();
     }
     if (s_match_announcer != nullptr) {
         /* Each match is a scene of its own, sudden death and each of a
@@ -735,6 +761,9 @@ extern "C" void pc_a11y_match_tick(uint64_t held_mask) {
     }
     if (s_cue_system != nullptr) {
         s_cue_system->tick(local_port, pc_net_active(), held_mask);
+        if (s_ledge_guard != nullptr) {
+            s_ledge_guard->tick(s_cue_system->match(), input_delay());
+        }
         if (s_appearances != nullptr && s_match_settings != nullptr) {
             /* The items the cues' tick found new, whatever the cues'
              * switches: muted cues still tick. */
@@ -825,6 +854,18 @@ extern "C" bool pc_a11y_pad(PADStatus* pad) {
         pad->stickY = static_cast<s8>(stick.y);
     }
     return true;
+}
+
+extern "C" void pc_a11y_pad_read(PADStatus* pads) {
+    /* Not gated on rollback: a re-run reuses the sample it recorded and
+     * reads no controller. */
+    if (s_ledge_guard == nullptr) {
+        return;
+    }
+    PADStatus& pad = pads[0];
+    constexpr uint16_t free_buttons = PAD_BUTTON_A | PAD_BUTTON_B | PAD_BUTTON_X | PAD_BUTTON_Y;
+    const bool free = (pad.button & free_buttons) != 0;
+    pad.stickX = static_cast<s8>(s_ledge_guard->stick_x(pad.stickX, pad.stickY, free));
 }
 
 extern "C" uint16_t pc_a11y_chat_buttons(uint16_t buttons) {

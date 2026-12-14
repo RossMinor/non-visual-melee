@@ -43,7 +43,12 @@ Switches::Switches(ValueModel& model, Speech& speech, bool log)
                   "The D-pad steps the hand on character select and the cursor on stage "
                   "select. Off, the D-pad does what the game makes of it, quick chat "
                   "included.",
-                  true, true})) {}
+                  true, true})),
+      m_ledge_guard(model.group("ledge_guard", "Ledge guard")
+              .add_switch(SwitchSpec{"on", "Ledge guard",
+                  "On the ground, your stick cannot take you off a deadly edge: near one you "
+                  "walk instead of dashing, and at the edge you stop. Jump to go over it.",
+                  false, true})) {}
 
 void Switches::override_from(const Config& config, AccessibilitySettings& settings) {
     if (config.accessibility.has_value()) {
@@ -72,6 +77,7 @@ SwitchState Switches::read() const {
     state.steering = under(state.accessibility, m_steering.named());
     const NamedValue* cues = m_model.find(kCuesKey);
     state.cues = cues != nullptr ? under(state.accessibility, *cues) : state.accessibility;
+    state.ledge_guard = under(state.accessibility, m_ledge_guard.named());
     return state;
 }
 

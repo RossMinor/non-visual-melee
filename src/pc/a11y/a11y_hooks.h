@@ -295,6 +295,15 @@ int pc_a11y_sfx_volume(int voice, int volume);
 struct PADStatus;
 bool pc_a11y_pad(struct PADStatus* pad);
 
+/* The four controllers have just been read for the game: offline by the
+ * pad library (HSD_PadRenewRawStatus in controller.c), online by the
+ * netplay code's local sample (capture_local_sample in net.c), before
+ * either hands it on. The second place the fork writes: the ledge guard
+ * holds back port 1's stick toward a deadly edge (ledge_guard.hpp,
+ * ADR-0013). Online the held stick is the local player's input, sent to
+ * the peer as it is. */
+void pc_a11y_pad_read(struct PADStatus* pads);
+
 /* Controller 1's physical buttons are about to reach online quick chat
  * (pc_net_chat_poll in src/pc/vi.c, once per video frame). Returns the
  * buttons chat may see: on character and stage select, while the D-pad

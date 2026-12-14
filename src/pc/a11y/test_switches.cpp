@@ -140,28 +140,49 @@ a11y::SwitchState state_of(bool accessibility, bool speech, bool steering, bool 
 void the_switches_are_the_first_rows() {
     Game game("rows.ini");
     const std::vector<a11y::ShownRow>& rows = game.settings->shown();
-    assert(rows.size() >= 5);
+    assert(rows.size() >= 6);
     assert(rows[0].value->key == "accessibility.on" && rows[0].value->label == "Accessibility");
     assert(rows[1].value->key == "speech.on" && rows[1].value->label == "Speech");
     assert(rows[2].value->key == "steering.on" && rows[2].value->label == "Steering");
-    assert(rows[3].value->key == "cues.on" && rows[4].opens->label == "Cue and sound settings");
-    for (int i = 0; i < 4; ++i) {
+    assert(rows[3].value->key == "ledge_guard.on" && rows[3].value->label == "Ledge guard");
+    assert(rows[4].value->key == "cues.on" && rows[5].opens->label == "Cue and sound settings");
+    for (int i = 0; i < 5; ++i) {
         assert(rows[i].menu == nullptr);
     }
-    for (int i = 0; i < 3; ++i) {
+    for (int i = 0; i < 4; ++i) {
         assert(rows[i].value->kind == a11y::ValueKind::toggle);
-        assert(rows[i].value->default_value == 1.0f && !rows[i].value->description.empty());
+        assert(!rows[i].value->description.empty());
     }
+    for (int i = 0; i < 3; ++i) {
+        assert(rows[i].value->default_value == 1.0f);
+    }
+    /* The ledge guard changes how the stick plays: off unless chosen. */
+    assert(rows[3].value->default_value == 0.0f);
     const std::string text = read_file(game.path);
     const std::size_t accessibility = text.find("# Accessibility\n");
     const std::size_t speech = text.find("# Speech\n");
     const std::size_t steering = text.find("# Steering\n");
+    const std::size_t ledge_guard = text.find("# Ledge guard\n");
     const std::size_t cues = text.find("# All cues\n");
-    assert(accessibility < speech && speech < steering && steering < cues &&
-           cues != std::string::npos);
+    assert(accessibility < speech && speech < steering && steering < ledge_guard &&
+           ledge_guard < cues && cues != std::string::npos);
     assert(text.find("\naccessibility.on = on\n") != std::string::npos);
     assert(text.find("\nspeech.on = on\n") != std::string::npos);
     assert(text.find("\nsteering.on = on\n") != std::string::npos);
+    assert(text.find("\nledge_guard.on = off\n") != std::string::npos);
+}
+
+/* The ledge guard is off unless chosen, and under Accessibility like the
+ * others. */
+void the_ledge_guard_is_under_accessibility() {
+    Game game("ledge_guard.ini");
+    assert(!game.state().ledge_guard);
+    game.set("ledge_guard.on", true);
+    assert(game.state().ledge_guard);
+    game.set("accessibility.on", false);
+    assert(!game.state().ledge_guard);
+    game.set("accessibility.on", true);
+    assert(game.state().ledge_guard);
 }
 
 /* Speech starts once the switches have been read, and only then is the
@@ -351,6 +372,7 @@ int main(int argc, char** argv) {
     fs::create_directories(s_dir);
     the_switches_are_the_first_rows();
     speech_waits_for_the_switches();
+    the_ledge_guard_is_under_accessibility();
     accessibility_is_above_speech_steering_and_cues();
     every_switch_changes_while_the_game_runs();
     the_last_announcement_before_silence();

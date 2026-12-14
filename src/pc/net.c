@@ -30,6 +30,7 @@
 #include "pc/file_cache.h"
 #include "pc/net_internal.h"
 #include "pc/net_sfx.h"
+#include "pc/a11y/a11y_hooks.h"
 
 #include <dolphin/ar.h>
 #include <dolphin/os.h>
@@ -2965,6 +2966,7 @@ static void capture_local_sample(bool fresh) {
     if (fresh) {
         PADStatus pads[4];
         PADRead(pads);
+        pc_a11y_pad_read(pads); /* a11y: the ledge guard */
         s_raw_last = pads[0];
     }
 }

@@ -235,6 +235,15 @@ MELEE_DEBUG_VS=cpu MELEE_DEBUG_VS_STOCKS=2 python tools/a11y/drive.py --muted to
 
 The other scripts with a match meet them too, unpinned: `results_cpu4.drive` can drop a figure at GAME!, `match_opponent.drive` says Mario's damage as Link's smashes land, `"last stock"` at his KO and nothing for his 0% after it, and `training_menu.drive` says the CPU's damage in the opponents' voice once the menu that set it closes. Online, `match_net.drive` ("Online runs"). The title screen's attract demo, four CPUs with a HUD, says nothing; `drive.py` holds the attract loop off (`MELEE_NO_ATTRACT`), so a check of it runs `build/melee.exe --no-card melee.iso` by hand with `MELEE_BOOT_SCENE=title`, the switches of "Every game run" and `MELEE_EXIT_AFTER_FRAMES=4800`, and finds no `voice` line in its log.
 
+### The ledge guard
+
+No script checks the ledge guard yet (`.scratch/ledge-guard/issues/01-play-test.md`); its unit test, `ledge_guard_test`, checks the zones and the held stick. To watch it in a game run, run `match_ledge.drive` (Link dashes off Final Destination's right edge and recovers) with a scratch settings file holding `ledge_guard.on = on`, named by `MELEE_A11Y_SETTINGS` and deleted after the run:
+
+- **The log.** `[a11y] ledge guard on` once the settings load, then an `[a11y] ledge guard: left ..., right ...` line each time a side's zone changes, each side `free`, `no dash` or `walk`: as Link nears the right end, `right no dash` and then `right walk`, and `free` on both sides once he jumps.
+- **The guard holding.** Link never goes over: no `cue gap start` while the guard is on, and the script stops at its wait for the gap, which is the guard working. A run that goes over with the guard on is a failure.
+
+The key driver sends the keyboard's stick, so a run checks the guard on the keyboard's push; a controller's diagonal push is the unit test's and the play test's.
+
 ## Online runs
 
 `tools/a11y/drive_net.py` runs two instances of the game in one netplay session over loopback (see "Driving the game" in `CLAUDE.md`), from one script whose steps are addressed to instance a (player 1) or b (player 2); each is a `drive.py` run with its own key pipe, log and recording of controller data. A session starts at boot, unless `--lan` leaves it to the LAN lobby or `--direct` to Direct Connect, and walks the ordinary menus in sync, so a's presses move both. After the script it fails on a missing session, a `net: DESYNC` in either log, or recordings that differ over the frames both recorded, and it lists each side's delay and every glide's frames. Primer: `docs/a11y/netplay.md`.
